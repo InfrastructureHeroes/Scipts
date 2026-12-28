@@ -29,7 +29,7 @@ Dieses Verzeichnis enthält PowerShell-Skripte für die Verwaltung von Windows S
 
 | Script | Purpose | Version | License |
 |--------|---------|---------|---------|
-| [Get-WsusHealth.ps1](Get-WsusHealth.ps1) | Run comprehensive WSUS health checks and generate diagnostic output. | 1.3 | Evotec MIT License |
+| [Get-WsusHealth.ps1](Get-WsusHealth.ps1) | Run comprehensive WSUS health checks and generate diagnostic output. | 1.4 | Evotec MIT License |
 | [decline-WSUSUpdatesTypes.ps1](decline-WSUSUpdatesTypes.ps1) | Decline selected update classifications/products in WSUS. | 1.8 | MIT |
 | [start-WsusServerSync.ps1](start-WsusServerSync.ps1) | Start WSUS synchronization (supports recursive upstream/downstream and email logging). | n/a | Not specified |
 

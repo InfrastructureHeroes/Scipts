@@ -50,7 +50,7 @@
         Author     :    Fabian Niesen
         Filename   :    Get-WsusHealth.ps1
         Requires   :    PowerShell 5.1+, Windows Server 2012 R2+, WSUS installed
-        Updated    :    03.12.2025
+        Updated    :    28.12.2026
         LastModBy  :    Fabian Niesen
         License    :    Except for the LDAP Test Code, witch is licensed by Evotec under MIT License 
                         (Code for LDAP Test from https://evotec.xyz/testing-ldap-and-ldaps-connectivity-with-powershell/ under MIT license),
@@ -69,8 +69,9 @@
                         The author assumes no responsibility for any damage or data loss caused by this script.
                         Test thoroughly in a controlled environment before deploying to production.
         GitHub     :    https://github.com/InfrastructureHeroes/Scipts
-        Version    :    1.3 FN 03.12.2025 Change to MIT License, housekeeping Header
-        History    : 	1.2 FN 01.12.2025 BugFixes
+        Version    :    1.4 FN 28.12.2026 BugFix: Read synchronization errors from GetLastSynchronizationInfo()
+        History    : 	1.3 FN 03.12.2025 Change to MIT License, housekeeping Header
+                        1.2 FN 01.12.2025 BugFixes
                         1.1 FN 01.12.2025 BugFixes
                         1.0 FN 30.11.2025 Initial version.
 .LINK
@@ -149,7 +150,7 @@ Function SendEmailStatus {
                 Write-Warning "Failed to send email: $($_.Exception.Message)"
         }
 }
-$scriptversion = "1.3"
+$scriptversion = "1.4"
 # HTML Style for email
 $Style = "<Style>BODY{font-size:12px;font-family:verdana,sans-serif;color:navy;font-weight:normal;}" + "TABLE{border-width:1px;cellpadding=10;border-style:solid;border-color:navy;border-collapse:collapse;}" + "TH{font-size:12px;border-width:1px;padding:10px;border-style:solid;border-color:navy;}" + "TD{font-size:10px;border-width:1px;padding:10px;border-style:solid;border-color:navy;}</Style>"
 $SmtpSubject = $SmtpSubject + " - WSUS Server: $WSUSServer"
@@ -361,44 +362,25 @@ try {
 try {
         if ($wsus -eq $null) { throw "WSUS API object not available to check sync errors." }
         
-        $subscription = $wsus.GetSubscription()
-        $lastSyncResult = $subscription.GetSynchronizationStatus()
+        $syncInfo = $wsus.GetSubscription().GetLastSynchronizationInfo()
+        $syncErrors = @()
         
-        $catalogErrors = @()
-        $contentErrors = @()
-        $status = 'OK'
-        $msg = ""
-        
-        # Check for catalog synchronization errors
-        if ($lastSyncResult.CategoriesSyncError) {
-                $catalogErrors += "Categories: $($lastSyncResult.CategoriesSyncError)"
-        }
-        if ($lastSyncResult.ComputerTargetGroupsSyncError) {
-                $catalogErrors += "ComputerTargetGroups: $($lastSyncResult.ComputerTargetGroupsSyncError)"
-        }
-        if ($lastSyncResult.UpdatesSyncError) {
-                $catalogErrors += "Updates: $($lastSyncResult.UpdatesSyncError)"
+        # Overall result: Succeeded, Failed, Canceled, NeverRun or Unknown
+        if ($syncInfo.Result -ne 'Succeeded') {
+                $syncErrors += "Result: $($syncInfo.Result) | Error: $($syncInfo.Error) | $($syncInfo.ErrorText)"
         }
         
-        # Check for content synchronization errors
-        if ($lastSyncResult.ContentSyncError) {
-                $contentErrors += "Content: $($lastSyncResult.ContentSyncError)"
+        # Updates that could not be imported
+        foreach ($updateError in $syncInfo.UpdateErrors) {
+                $syncErrors += "Update $($updateError.UpdateId): $($updateError.ErrorText)"
         }
         
-        if ($catalogErrors.Count -gt 0 -or $contentErrors.Count -gt 0) {
+        if ($syncErrors.Count -gt 0) {
                 $status = 'Warning'
-                $errorList = @()
-                
-                if ($catalogErrors.Count -gt 0) {
-                        $errorList += "Catalog Errors: " + ($catalogErrors -join "; ")
-                }
-                if ($contentErrors.Count -gt 0) {
-                        $errorList += "Content Errors: " + ($contentErrors -join "; ")
-                }
-                
-                $msg = $errorList -join " | "
+                $msg = $syncErrors -join "; "
         } else {
-                $msg = "No catalog or content synchronization errors detected."
+                $status = 'OK'
+                $msg = "No errors detected in the last synchronization."
         }
         
         $results += New-CheckResult -Name 'Sync Errors (Catalog & Content)' -Status $status -Message $msg

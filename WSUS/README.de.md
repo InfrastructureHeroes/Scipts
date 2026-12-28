@@ -29,7 +29,7 @@ This directory contains PowerShell scripts for Windows Server Update Services (W
 
 | Skript | Zweck | Version | Lizenz |
 |--------|-------|---------|--------|
-| [Get-WsusHealth.ps1](Get-WsusHealth.ps1) | Ausführen umfassender WSUS-Integritätsprüfungen und Generierung von Diagnoseausgaben. | 1.3 | Evotec MIT License |
+| [Get-WsusHealth.ps1](Get-WsusHealth.ps1) | Ausführen umfassender WSUS-Integritätsprüfungen und Generierung von Diagnoseausgaben. | 1.4 | Evotec MIT License |
 | [decline-WSUSUpdatesTypes.ps1](decline-WSUSUpdatesTypes.ps1) | Ablehnen ausgewählter Update-Klassifikationen/Produkte in WSUS. | 1.8 | MIT |
 | [start-WsusServerSync.ps1](start-WsusServerSync.ps1) | Starten der WSUS-Synchronisation (unterstützt rekursive Upstream/Downstream- und E-Mail-Protokollierung). | n/a | Nicht angegeben |
 
