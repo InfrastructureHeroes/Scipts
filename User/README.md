@@ -30,7 +30,7 @@ Dieses Verzeichnis enthält PowerShell-Skripte für den Benutzerlebenszyklus-Man
 
 | Script | Purpose | Version | License |
 |--------|---------|---------|---------|
-| [create-user.ps1](create-user.ps1) | Create AD users (including Microsoft 365 onboarding patterns). | 0.3 | MIT |
+| [create-user.ps1](create-user.ps1) | Create AD users (including Microsoft 365 onboarding patterns). | 0.4 | MIT |
 | [Get-LastLogonOU.ps1](Get-LastLogonOU.ps1) | Report last logon values for users in an OU (AD + Exchange context). | 0.2 | MIT |
 
 ## Common Use Cases

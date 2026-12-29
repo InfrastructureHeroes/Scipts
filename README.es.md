@@ -150,7 +150,7 @@ Las descripciones se basan en `.SYNOPSIS` / `.DESCRIPTION` cuando existen; en ca
 
 | Archivo | Propósito | Versión | Licencia |
 |---|---|---|---|
-| `User/create-user.ps1` | Create AD users (including Microsoft 365 onboarding patterns). | 0.3 | The MIT License (MIT) |
+| `User/create-user.ps1` | Create AD users (including Microsoft 365 onboarding patterns). | 0.4 | The MIT License (MIT) |
 | `User/Get-LastLogonOU.ps1` | Report last logon values for users in an OU (AD + Exchange context). | 0.2 FN 03.12.2025 Changed License to MIT, housekeeping Header | The MIT License (MIT) |
 
 ### Windows

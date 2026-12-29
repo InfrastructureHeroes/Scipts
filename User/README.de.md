@@ -30,7 +30,7 @@ This directory contains PowerShell scripts for user lifecycle management, includ
 
 | Skript | Zweck | Version | Lizenz |
 |--------|-------|---------|--------|
-| [create-user.ps1](create-user.ps1) | Erstellen von AD-Benutzern (einschließlich Microsoft 365-Onboarding-Mustern). | 0.3 | MIT |
+| [create-user.ps1](create-user.ps1) | Erstellen von AD-Benutzern (einschließlich Microsoft 365-Onboarding-Mustern). | 0.4 | MIT |
 | [Get-LastLogonOU.ps1](Get-LastLogonOU.ps1) | Bericht über letzte Anmeldezeiten für Benutzer in einer OU (AD + Exchange-Kontext). | 0.2 | MIT |
 
 ## Häufige Anwendungsfälle

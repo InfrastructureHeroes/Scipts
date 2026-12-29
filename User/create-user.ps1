@@ -10,8 +10,9 @@ Author     :    Fabian Niesen (infrastrukturhelden.de)
 Filename   :    create-user.ps1
 Requires   :    PowerShell Version 3.0
 
-Version    :    0.3
-History    :    0.3 FN  03.12.2025 Changed License to MIT, housekeeping Header
+Version    :    0.4
+History    :    0.4 FN  29.12.2026  Fix typo in proxyAddresses: SMTP: instead of SMPT:
+                0.3 FN  03.12.2025 Changed License to MIT, housekeeping Header
                 0.2 FN  27.08.2022  Add SmtpPort due #4, fixed some encoding and Typos - Not testest, since my test env is down - Any problems, open an issue at https://github.com/InfrastructureHeroes/Scipts
                 0.1 FN  22.01.2019  initial draft
 License    :    The MIT License (MIT)
@@ -60,7 +61,7 @@ Param(
 [string] $smtpuser = "",
 [int] $SmtpPort =""
 )
-$scriptversion = "0.3"
+$scriptversion = "0.4"
 Write-Output "create-user.ps1 Version $scriptversion "
 [String] $WelcomeSub = "Willkommen bei Infrastrukturhelden.de"
 [String] $WelcomeBody = "Hallo $Vorname" + ',<br>hier schreiben wir dir noch eine nette Begrüssung<br>Besuche uns auf <a href="https://www.infrastrukturhelden.de">Infrastrukturhelden.de</a>'
@@ -96,7 +97,7 @@ IF ( $O365 ) { Try { Connect-AzureAD } catch { Write-Verbose "Installiere AzureA
 IF (-not $Password) { $Password = Read-Host -Prompt "Initial password for $Username" -AsSecureString }
 #Zeichenlimit für SAM Account
 Write-Verbose "Lege Benutzer an"
-New-ADUser -Name $Username -GivenName $Vorname -Surname $Nachname -Path $OU -AccountPassword $Password -DisplayName $($Vorname+" "+$Nachname) -EmailAddress $Email -UserPrincipalName $UPN -OtherAttributes @{proxyAddresses=$("SMPT:"+$Email)} -Server $DC
+New-ADUser -Name $Username -GivenName $Vorname -Surname $Nachname -Path $OU -AccountPassword $Password -DisplayName $($Vorname+" "+$Nachname) -EmailAddress $Email -UserPrincipalName $UPN -OtherAttributes @{proxyAddresses=$("SMTP:"+$Email)} -Server $DC
 Start-Sleep -Seconds 10
 IF ( $PWwechsel ) { Set-ADUser -Identity $Username -ChangePasswordAtLogon $true -Server $DC } ELSE { Set-ADUser -Identity $Username -ChangePasswordAtLogon $false -Server $DC } 
 IF ( $Aktiviert ) { Set-ADUser -Identity $Username -Enabled $true -Server $DC ; Write-Verbose "Aktiviere $Username" }
