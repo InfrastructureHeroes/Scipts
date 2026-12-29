@@ -6,9 +6,10 @@ Analyzes the local event log "Microsoft-Windows-NTLM/Operational".
 .DESCRIPTION
 Reads NTLM events from the local operational log and classifies whether events represent audited or blocked NTLM activity. In addition, it outputs as many details as possible about identity, target system, workstation, logon type, process, and protocol (when available in the event).
 
-This includes the new NTLM Audit events (4020-4023) for Windows 11 24H2 and Windows Sever 2025, announced with KB5064479. 
+This includes the enhanced NTLM audit events from KB5064479: 4020-4023 on clients and servers, 4030-4033 on Domain Controllers. They are available on Windows 11 24H2 and later, Windows Server 2025 and, with the updates released on or after October 13, 2026, Windows Server 2019 and 2022.
+Even event IDs are informational. Odd event IDs are warnings about weakened NTLM security (e.g. NTLMv1), they do not indicate a blocked logon.
 
-Explicitly handles known NTLM event IDs (e.g. 100/101/301, 4001-4025, 8001-8003) including short description and category.
+Explicitly handles known NTLM event IDs (e.g. 100/101/301, 4001-4025, 4030-4033, 8001-8003) including short description and category.
 
 For Domain Controller based NTLM analysis, use the Get-NTLMLogons.ps1 script, which queries the Security Log for relevant logon events (4624/4625) and provides an analysis of NTLM logons in the domain.
 
@@ -50,9 +51,10 @@ License    : GNU General Public License v3 (GPLv3)
 DISCLAIMER :
             This script is provided "as is" without any warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and noninfringement. 
             Use of this script is at your own risk. The author assumes no responsibility for any damage or data loss caused by the use of this script.
-Version    : 1.0
+Version    : 1.1
 History    :
                 1.0  Fabian Niesen  10.02.2026  initial version
+                1.1  Fabian Niesen  29.12.2026  4021/4023 are warnings, not blocks; add 4030-4033 (Domain Controller); no error if no events are found
 
 .LINK
 https://github.com/InfrastructureHeroes/Scipts/blob/master/ActiveDirectory/Get-LocalNTLMlogs.ps1
@@ -103,7 +105,7 @@ function Get-FirstValue {
 }
 #endregion Helper Functions
 #region init
-$ScriptVersion = "1.0"
+$ScriptVersion = "1.1"
 $ScriptName = $($myInvocation.MyCommand.Name).Replace('.ps1', '')
 Write-Output "Start $ScriptName $ScriptVersion - Executed on $($Env:COMPUTERNAME) by $($Env:USERNAME)" 
 Write-Verbose "Parameters: Days=$Days, MaxEvents=$MaxEvents, ShowRawEventData=$ShowRawEventData, IncludeOriginalMessage=$IncludeOriginalMessage, CSVExportPath=$CSVExportPath"
@@ -128,11 +130,15 @@ $knownEvents = @{
     4014 = @{ Category = 'Blocked'; ShortText = 'Credential Guard blocked CallPackage key access.' }
     4015 = @{ Category = 'Blocked'; ShortText = 'NTLM client blocked by application.' }
     4020 = @{ Category = 'Audited'; ShortText = 'Outgoing NTLM attempt (detailed audit).' }
-    4021 = @{ Category = 'Blocked'; ShortText = 'Outgoing NTLM attempt (detailed block).' }
+    4021 = @{ Category = 'Audited'; ShortText = 'Outgoing NTLM attempt, warning: weakened security (e.g. NTLMv1).' }
     4022 = @{ Category = 'Audited'; ShortText = 'Incoming NTLM client (detailed audit).' }
-    4023 = @{ Category = 'Blocked'; ShortText = 'Incoming NTLM client (detailed block).' }
+    4023 = @{ Category = 'Audited'; ShortText = 'Incoming NTLM client, warning: weakened security (e.g. NTLMv1).' }
     4024 = @{ Category = 'Audited'; ShortText = 'Audit: NTLMv1-derived SSO-Credentials.' }
     4025 = @{ Category = 'Blocked'; ShortText = 'Block: NTLMv1-derived SSO-Credentials.' }
+    4030 = @{ Category = 'Audited'; ShortText = 'DC: cross-domain NTLM logon (detailed audit).' }
+    4031 = @{ Category = 'Audited'; ShortText = 'DC: cross-domain NTLM logon, warning: weakened security (e.g. NTLMv1).' }
+    4032 = @{ Category = 'Audited'; ShortText = 'DC: NTLM logon within the domain (detailed audit).' }
+    4033 = @{ Category = 'Audited'; ShortText = 'DC: NTLM logon within the domain, warning: weakened security (e.g. NTLMv1).' }
     8001 = @{ Category = 'Audited'; ShortText = 'Audit outgoing NTLM that would be blocked.' }
     8002 = @{ Category = 'Audited'; ShortText = 'Audit incoming NTLM that would be blocked.' }
     8003 = @{ Category = 'Audited'; ShortText = 'Audit domain NTLM that would be blocked.' }
@@ -144,10 +150,16 @@ if (-not (Get-WinEvent -ListLog $logName -ErrorAction SilentlyContinue)) {
 
 Write-Output "Analyzing '$logName' from $($startTime.ToString('u')) ..."
 
-$ntlmevents = Get-WinEvent -FilterHashtable @{
-    LogName   = $logName
-    StartTime = $startTime
-} -MaxEvents $MaxEvents -ErrorAction Stop
+try {
+    $ntlmevents = Get-WinEvent -FilterHashtable @{
+        LogName   = $logName
+        StartTime = $startTime
+    } -MaxEvents $MaxEvents -ErrorAction Stop
+} catch {
+    # Get-WinEvent reports "no matching events" as an error
+    if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { throw }
+    $ntlmevents = $null
+}
 
 if (-not $ntlmevents) {
     Write-Warning 'No NTLM events found in the selected time range.'

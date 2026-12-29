@@ -35,7 +35,7 @@ Dieses Verzeichnis enthält PowerShell-Skripte für die Active Directory-Verwalt
 | [Get-ADPermissionsReport.ps1](Get-ADPermissionsReport.ps1) | Export CSV report of Active Directory permissions. | 0.2 | Not specified |
 | [Get-DFSRBacklog.ps1](Get-DFSRBacklog.ps1) | Checks the DFSR backlog and generates replication reports for DFS Replication groups. | 0.5 | GPLv3 |
 | [Get-LAPSAuditReport.ps1](Get-LAPSAuditReport.ps1) | Query security events for Microsoft LAPS-related audit activity. | n/a | Not specified |
-| [Get-LocalNTLMlogs.ps1](Get-LocalNTLMlogs.ps1) | Analyze local `Microsoft-Windows-NTLM/Operational` events with classification. | 1.0 | GPLv3 |
+| [Get-LocalNTLMlogs.ps1](Get-LocalNTLMlogs.ps1) | Analyze local `Microsoft-Windows-NTLM/Operational` events with classification. | 1.1 | GPLv3 |
 | [Get-Logons.ps1](Get-Logons.ps1) | Query Windows Security event logs for successful and failed logon events. | n/a | Not specified |
 | [Get-NTLMLogons.ps1](Get-NTLMLogons.ps1) | Analyze security logs for NTLM logons and authentication usage. | 1.3 | GPLv3 |
 | [Get-PKICertlist.ps1](Get-PKICertlist.ps1) | Enumerate certificates/templates from AD CS / PKI context. | n/a | Not specified |
